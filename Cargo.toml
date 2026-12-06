@@ -1,0 +1,16 @@
+[package]
+name = "zig-update"
+version = "0.1.0"
+edition = "2024"
+description = "A small, dependency-free Zig toolchain manager"
+license = "MIT"
+
+[lib]
+name = "zig_update"
+path = "src/lib.rs"
+
+[[bin]]
+name = "zig-update"
+path = "src/main.rs"
+
+[dependencies]
