@@ -240,7 +240,9 @@ impl fmt::Display for UpdateError {
                 "downloaded installer is unexpectedly large ({size} bytes)"
             ),
             Self::InstallerNotUtf8 => write!(f, "downloaded installer is not valid UTF-8 text"),
-            Self::InvalidInstaller => write!(f, "downloaded file does not look like a ZVM installer"),
+            Self::InvalidInstaller => {
+                write!(f, "downloaded file does not look like a ZVM installer")
+            }
         }
     }
 }
@@ -459,7 +461,9 @@ impl Manager {
                     .or_else(|| find_program("pwsh"))
                     .ok_or_else(|| UpdateError::MissingExecutable {
                         name: String::from("powershell.exe"),
-                        hint: String::from("Windows PowerShell is required to run the ZVM installer"),
+                        hint: String::from(
+                            "Windows PowerShell is required to run the ZVM installer",
+                        ),
                     })?;
                 run_checked(
                     &powershell,
@@ -552,13 +556,11 @@ impl Manager {
     }
 
     fn require_zvm(&self) -> Result<PathBuf> {
-        locate_tool(Tool::Zvm, &self.config).ok_or_else(|| {
-            UpdateError::MissingExecutable {
-                name: String::from("zvm"),
-                hint: String::from(
-                    "install ZVM first with 'zig-update install zvm', then open a new terminal",
-                ),
-            }
+        locate_tool(Tool::Zvm, &self.config).ok_or_else(|| UpdateError::MissingExecutable {
+            name: String::from("zvm"),
+            hint: String::from(
+                "install ZVM first with 'zig-update install zvm', then open a new terminal",
+            ),
         })
     }
 }
@@ -600,10 +602,12 @@ fn run_checked(program: &Path, args: &[OsString], cwd: Option<&Path>) -> Result<
         command.current_dir(directory);
     }
 
-    let status = command.status().map_err(|source| UpdateError::CommandStart {
-        program: program.to_path_buf(),
-        source,
-    })?;
+    let status = command
+        .status()
+        .map_err(|source| UpdateError::CommandStart {
+            program: program.to_path_buf(),
+            source,
+        })?;
 
     if status.success() {
         Ok(())
@@ -638,7 +642,12 @@ fn locate_tool(tool: Tool, config: &Config) -> Option<PathBuf> {
     match tool {
         Tool::Zvm => {
             candidates.push(config.zvm_install.join(executable_filename("zvm")));
-            candidates.push(config.zvm_root.join("self").join(executable_filename("zvm")));
+            candidates.push(
+                config
+                    .zvm_root
+                    .join("self")
+                    .join(executable_filename("zvm")),
+            );
             candidates.push(config.zvm_root.join("bin").join(executable_filename("zvm")));
         }
         Tool::Zig | Tool::Zls => {
@@ -647,14 +656,16 @@ fn locate_tool(tool: Tool, config: &Config) -> Option<PathBuf> {
         Tool::Git | Tool::Curl | Tool::Bash | Tool::PowerShell => {}
     }
 
-    candidates.into_iter().find(|path| path.is_file()).or_else(|| {
-        find_program(tool.executable_name())
-            .or_else(|| match tool {
+    candidates
+        .into_iter()
+        .find(|path| path.is_file())
+        .or_else(|| {
+            find_program(tool.executable_name()).or_else(|| match tool {
                 Tool::Curl => find_program("curl"),
                 Tool::PowerShell => find_program("powershell").or_else(|| find_program("pwsh")),
                 _ => find_program(name),
             })
-    })
+        })
 }
 
 fn executable_filename(name: &str) -> OsString {
@@ -710,7 +721,10 @@ fn create_temp_file_path(extension: &str) -> Result<PathBuf> {
 
     for _ in 0..100 {
         let sequence = TEMP_SEQUENCE.fetch_add(1, Ordering::Relaxed);
-        let name = format!("zig-update-{}-{now}-{sequence}.{extension}", std::process::id());
+        let name = format!(
+            "zig-update-{}-{now}-{sequence}.{extension}",
+            std::process::id()
+        );
         let path = directory.join(name);
 
         let mut options = OpenOptions::new();
