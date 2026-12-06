@@ -156,7 +156,9 @@ fn update_target(manager: &Manager, target: &str) -> Result<(), String> {
 
 fn install_zvm_interactively(manager: &Manager) -> Result<(), String> {
     println!("ZVM is not installed.");
-    println!("The official ZVM installer is remote code and may update your user PATH configuration.");
+    println!(
+        "The official ZVM installer is remote code and may update your user PATH configuration."
+    );
     println!("No administrator privileges will be requested by zig-update.");
 
     let installer = manager
@@ -164,7 +166,9 @@ fn install_zvm_interactively(manager: &Manager) -> Result<(), String> {
         .map_err(|error| error.to_string())?;
 
     println!("Installer downloaded to: {}", installer.path().display());
-    println!("Inspect this file before execution. Type RUN to execute it, or anything else to cancel:");
+    println!(
+        "Inspect this file before execution. Type RUN to execute it, or anything else to cancel:"
+    );
     print!("> ");
     io::stdout().flush().map_err(|error| error.to_string())?;
 
@@ -174,7 +178,9 @@ fn install_zvm_interactively(manager: &Manager) -> Result<(), String> {
         .map_err(|error| error.to_string())?;
 
     if confirmation.trim() != "RUN" {
-        return Err(String::from("ZVM installation cancelled; no installer was executed"));
+        return Err(String::from(
+            "ZVM installation cancelled; no installer was executed",
+        ));
     }
 
     let approval = RemoteInstallerApproval::user_approved_remote_code();
